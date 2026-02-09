@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Portal | Luxury Blog</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-admin: #f4f6f8;
+            --surface: #ffffff;
+            --text-main: #2d3748;
+            --border: #e2e8f0;
+            --primary: #2b6cb0;
+            --success: #38a169;
+        }
+
+        body {
+            font-family: 'Manrope', sans-serif;
+            background: var(--bg-admin);
+            color: var(--text-main);
+            margin: 0;
+            padding: 2rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: #f8fafc;
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+        }
+
+        .actions {
+            gap: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .email-config {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: white;
+            padding: 0.5rem;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+        }
+
+        .email-input {
+            border: none;
+            outline: none;
+            width: 200px;
+            font-family: inherit;
+        }
+
+        .icon-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+        }
+
+        .icon-btn:hover {
+            background: #f0f0f0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>Leads Dashboard</h1>
+        <div class="actions">
+            <!-- Email Configuration -->
+            <div class="email-config">
+                <input type="email" id="exec-email" class="email-input" placeholder="Executive Email" disabled>
+                <button id="edit-btn" class="icon-btn" title="Edit Email" onclick="toggleEditInfo()">
+                    ✏️
+                </button>
+                <button id="save-btn" class="icon-btn" title="Save Email" onclick="saveEmail()" style="display:none;">
+                    💾
+                </button>
+            </div>
+
+            <!-- Actions -->
+            <button onclick="sendReport()" class="btn btn-primary">✉️ Send Report</button>
+            <button onclick="downloadExcel()" class="btn btn-success">📊 Download Excel</button>
+            <button onclick="logout()" class="btn btn-outline"
+                style="border-color: #e53e3e; color: #e53e3e;">Logout</button>
+        </div>
+    </div>
+
+    <!-- Hidden link for download -->
+    <a id="download-link" style="display:none;"></a>
+
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Date</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                </tr>
+            </thead>
+            <tbody id="leads-table">
+                <!-- Populated by JS -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        let leadsData = [];
+        let config = { executive_email: '' };
+
+        async function init() {
+            // Check Auth First
+            try {
+                const res = await fetch('/api/check_auth.php');
+                const data = await res.json();
+                if (!data.authenticated) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+            } catch (e) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // If auth passed, load data
+            await Promise.all([fetchLeads(), fetchConfig()]);
+        }
+
+        function logout() {
+            window.location.href = '/api/logout.php';
+        }
+
+        async function fetchLeads() {
+            try {
+                const res = await fetch('/api/get_leads.php');
+                if (res.status === 401 || res.status === 403) {
+                    window.location.href = 'login.html';
+                    return;
+                }
+                const data = await res.json();
+                // Handle case where API returns error message instead of array
+                if (data.error) {
+                    console.error(data.error);
+                    leadsData = [];
+                } else {
+                    leadsData = Array.isArray(data) ? data : [];
+                }
+                renderTable();
+            } catch (e) {
+                console.error("Failed to fetch leads", e);
+            }
+        }
+
+
+        async function fetchConfig() {
+            try {
+                const res = await fetch('/api/get_config.php');
+                const data = await res.json();
+                if (data.executive_email) {
+                    document.getElementById('exec-email').value = data.executive_email;
+                    config.executive_email = data.executive_email;
+                }
+            } catch (e) {
+                console.error("Failed config", e);
+            }
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('leads-table');
+            if (!leadsData.length) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;">No leads found.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = leadsData.map(lead => `
+                <tr>
+                    <td style="font-family:monospace; color:#555; font-size: 0.9em;">${lead.id || 'N/A'}</td>
+                    <td>${lead.date}</td>
+                    <td><strong>${lead.name || '-'}</strong></td>
+                    <td>${lead.email}</td>
+                    <td>${lead.phone || '-'}</td>
+                </tr>
+            `).join('');
+        }
+
+        // --- Email Edit Logic ---
+        function toggleEditInfo() {
+            const input = document.getElementById('exec-email');
+            const editBtn = document.getElementById('edit-btn');
+            const saveBtn = document.getElementById('save-btn');
+
+            input.disabled = false;
+            input.focus();
+            editBtn.style.display = 'none';
+            saveBtn.style.display = 'flex';
+        }
+
+        async function saveEmail() {
+            const input = document.getElementById('exec-email');
+            const editBtn = document.getElementById('edit-btn');
+            const saveBtn = document.getElementById('save-btn');
+            const email = input.value.trim();
+
+            if (!email) return alert('Email cannot be empty');
+
+            try {
+                const res = await fetch('/api/save_config.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ executive_email: email })
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    config.executive_email = email;
+                    input.disabled = true;
+                    editBtn.style.display = 'flex';
+                    saveBtn.style.display = 'none';
+                } else {
+                    alert('Failed to save: ' + (data.message || 'Unknown error'));
+                }
+            } catch (e) {
+                alert('Error saving config');
+            }
+        }
+
+        // --- Report Logic ---
+        function generateCSV() {
+            if (!leadsData.length) return null;
+
+            const headers = ['Date', 'Name', 'Email', 'Phone', 'Context', 'ID'];
+            const csvContent = [
+                headers.join(','),
+                ...leadsData.map(l => {
+                    const name = `"${(l.name || '').replace(/"/g, '""')}"`;
+                    const context = `"${(l.context || '').replace(/"/g, '""')}"`;
+                    return `${l.date},${name},${l.email},${l.phone || ''},${context},${l.id}`;
+                })
+            ].join('\n');
+
+            return new Blob([csvContent], { type: 'text/csv' });
+        }
+
+        function downloadExcel() {
+            if (!leadsData.length) return alert('No data to export');
+            const blob = generateCSV();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.getElementById('download-link');
+            a.href = url;
+            a.download = 'leads_' + new Date().toISOString().slice(0, 10) + '.csv';
+            a.click();
+        }
+
+        async function sendReport() {
+            if (!config.executive_email) return alert('Please set and save an Executive Email first using the edit (✏️) icon.');
+            if (!leadsData.length) return alert('No data to send.');
+
+            const btn = document.querySelector('.btn-primary');
+            const originalText = btn.innerText;
+            btn.innerText = "Sending...";
+            btn.disabled = true;
+
+            try {
+                const res = await fetch('/api/send_report.php');
+                const data = await res.json();
+
+                if (data.success) {
+                    alert(data.message);
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (err) {
+                console.error(err);
+                alert('Network error or server misconfiguration.');
+            } finally {
+                btn.innerText = originalText;
+                btn.disabled = false;
+            }
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

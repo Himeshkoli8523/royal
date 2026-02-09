@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact | The Visionary Collective</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="nav-logo">AURA.</a>
+            <div class="nav-links">
+                <a href="index.html" class="nav-link">Home</a>
+                <a href="about.html" class="nav-link">About</a>
+                <a href="contact.html" class="nav-link" style="color:var(--accent-gold)">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero" style="min-height: 40vh;">
+        <div class="container">
+            <p class="hero-subtitle">Begin the Dialogue</p>
+            <h1 class="hero-title">Let's Architect Your Future.</h1>
+        </div>
+    </section>
+
+    <!-- Contact Form Section -->
+    <section class="section-padding" style="padding-top: 0;">
+        <div class="container contact-section">
+            <div style="text-align: center; margin-bottom: 3rem;">
+                <p style="font-size: 1.1rem; color: var(--text-primary);">We work with a select number of partners each
+                    quarter. <br>Please tell us about your vision.</p>
+            </div>
+
+            <form class="lead-form" data-context="contact_page"
+                style="background: var(--bg-secondary); padding: 3rem; border-radius: 8px; box-shadow: var(--surface-shadow);">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" name="name" class="form-input" placeholder="e.g. Alexander Hamilton" required>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" name="email" class="form-input" placeholder="alex@venture.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" name="phone" class="form-input" placeholder="+1 (555) 000-0000" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Your Vision (Optional)</label>
+                    <textarea class="form-textarea" rows="4"
+                        placeholder="Briefly describe what you wish to achieve..."></textarea>
+                </div>
+
+                <div class="text-center">
+                    <button type="submit" class="btn-luxury btn-filled">Request Consultation</button>
+                    <p id="form-feedback"
+                        style="margin-top: 1rem; color: var(--accent-positive); opacity: 0; transition: opacity 0.5s;">
+                        We have received your request. We will be in touch shortly.</p>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Global Presence -->
+    <section class="section-padding" style="background: var(--bg-secondary);">
+        <div class="container">
+            <h2 class="text-center mb-4">Global Presence</h2>
+            <div
+                style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 3rem; text-align: center;">
+                <div class="reveal-on-scroll">
+                    <h4 style="margin-bottom: 0.5rem; color: var(--text-primary);">New York</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">The SoHo Loft<br>101 Spring
+                        Street<br>New York, NY 10012</p>
+                </div>
+                <div class="reveal-on-scroll delay-1">
+                    <h4 style="margin-bottom: 0.5rem; color: var(--text-primary);">London</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">Shoreditch House<br>Ebor
+                        Street<br>London E1 6AW</p>
+                </div>
+                <div class="reveal-on-scroll delay-2">
+                    <h4 style="margin-bottom: 0.5rem; color: var(--text-primary);">Singapore</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">Marina Bay Financial Ctr<br>8 Marina
+                        Blvd<br>Singapore 018981</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section-padding">
+        <div class="container" style="max-width: 800px;">
+            <h2 class="text-center mb-4">Frequent Inquiries</h2>
+
+            <div style="margin-bottom: 2rem;">
+                <h4 style="margin-bottom: 0.5rem; color: var(--text-primary);">Who is your ideal client?</h4>
+                <p style="color: var(--text-secondary);">We work best with Series B+ founders and C-suite executives who
+                    are looking to scale their impact without scaling their stress.</p>
+            </div>
+
+            <div style="margin-bottom: 2rem;">
+                <h4 style="margin-bottom: 0.5rem; color: var(--text-primary);">What is the engagement timeline?</h4>
+                <p style="color: var(--text-secondary);">Our typical engagements run for 6-12 months. We do not offer
+                    hourly consulting; we offer transformation.</p>
+            </div>
+
+            <div style="margin-bottom: 2rem;">
+                <h4 style="margin-bottom: 0.5rem; color: var(--text-primary);">Do you work with teams?</h4>
+                <p style="color: var(--text-secondary);">Yes. While we start with the founder, we often expand to coach
+                    the entire executive leadership team to ensure alignment.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container text-center">
+            <div class="footer-nav">
+                <a href="index.html">Home</a>
+                <a href="about.html">About</a>
+                <a href="contact.html">Contact</a>
+            </div>
+            <p>&copy; 2026 AURA Consultancy. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,13 @@
+# Vendor
+/vendor/
+
+# User Data
+/data/*.json
+/data/emails/*.txt
+
+# Secrets
+/public/api/config.php
+
+# OS Files
+.DS_Store
+Thumbs.db
